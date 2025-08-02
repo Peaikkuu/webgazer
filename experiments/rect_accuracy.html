@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Rectangle Accuracy Check</title>
+
+  <!-- Global reader styles -->
+  <link rel="stylesheet" href="../css/style.css" />
+  <!-- Rectangle-task additions (now also holds label-centering rules) -->
+  <link rel="stylesheet" href="../css/rect_expt.css" />
+
+  <!-- WebGazer runtime -->
+  <script src="../libs/webgazer.min.js"></script>
+
+  <!-- App modules -->
+  <script type="module">
+    import { RECT_EXPT }              from "../js/config/constants.js";
+    import { initCalibration,
+             calibEvents }            from "../js/modules/calibration.js";
+    import { startTracking,
+             getCurrentGaze }         from "../js/modules/gazeTracker.js";
+    import { runRectExperiment }      from "./rect_accuracy.js";
+
+    /* 1 – identical gaze pipeline */
+    startTracking({
+      getSentenceNumber : () => 0,
+      logSample         : () => {}
+    });
+
+    /* 2 – start calibration */
+    window.addEventListener("load", initCalibration);
+
+    /* 3 – on success, run rectangle task */
+    calibEvents.addEventListener(
+      "calibrated",
+      () => runRectExperiment(RECT_EXPT, getCurrentGaze),
+      { once: true }
+    );
+  </script>
+</head>
+
+<body>
+  <!-- centred calibration labels (position handled in rect_expt.css) -->
+  <div id="instructions"></div>
+  <div id="accuracy"></div>
+
+  <!-- blue accuracy-measurement dot -->
+  <div id="centerDot"
+       style="display:none;position:fixed;top:50%;left:50%;
+              width:20px;height:20px;background:blue;border-radius:50%;
+              transform:translate(-50%,-50%);pointer-events:none;"></div>
+
+  <!-- same red gaze dot used in main reader -->
+  <div id="tracker"></div>
+
+  <!-- rectangle grid -->
+  <div id="board"></div>
+</body>
+</html>
